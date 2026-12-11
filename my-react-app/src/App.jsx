@@ -260,7 +260,7 @@ END:VCALENDAR`
             <span className="music-state" aria-hidden="true">{musicOn ? 'Ⅱ' : '▶'}</span>
           </button>
           <div className="pages">
-            <div style={{height: '4px',width: '100%', backgroundColor:'#732128'}}></div>
+            <div className="page-accent" aria-hidden="true" />
           <section className="hero-section" id="invitation">
             {/* <div className="hero-photo" role="img" aria-label="Wedding couple" /> */}
             <div className="hero-copy">
