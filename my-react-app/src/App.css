@@ -7,6 +7,36 @@
   background-size: 28px 28px, auto;
 }
 
+.language-switcher {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(120, 55, 62, .18);
+  border-radius: 999px;
+  background: rgba(255, 250, 248, .95);
+  box-shadow: 0 6px 18px rgba(100, 40, 50, .14);
+}
+
+.language-switcher button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 10px;
+  background: transparent;
+  color: #68232a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.language-switcher button.active {
+  background: #792832;
+  color: #fff8e9;
+}
+
 .cover {
   position: relative;
   min-height: 100vh;
@@ -107,6 +137,19 @@
   text-transform: uppercase;
   letter-spacing: 5px;
   font-size: 17px;
+}
+
+[lang="kn"] .cover-family,
+[lang="mr"] .cover-family {
+  letter-spacing: 1px;
+  font-size: 13px;
+}
+
+[lang="kn"] .cover-date,
+[lang="mr"] .cover-date,
+[lang="kn"] .open-button,
+[lang="mr"] .open-button {
+  letter-spacing: 1px;
 }
 
 .open-button {

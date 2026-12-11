@@ -1,20 +1,140 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
-const weddingDate = new Date('2027-01-24T12:26:00+05:30')
-const venueAddress = 'Nilambika Mangala Karyalaya, Mangasuli Road, near Laxmi Gudi Circle, Mangasuli Road'
 const venueMapUrl = 'https://maps.app.goo.gl/ghkoDSramVc6GAq37?g_st=ac'
 
-const gallery = [
-  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85',
-  'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85',
-  'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=900&q=85',
-  'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=900&q=85',
+const translations = {
+  en: {
+    chooseLanguage: 'Choose language',
+    ganesh: 'Shri Ganesh',
+    coverAria: 'Wedding invitation cover',
+    openBookAria: 'Open wedding invitation book',
+    openBook: 'Tap the book to open',
+    families: 'Baloji & Kurani Families',
+    coverDate: '24 January 2027',
+    playMusic: 'Play background music',
+    pauseMusic: 'Pause background music',
+    together: 'Together with their families',
+    groom: 'Prajwal',
+    sonOf: 'Son of',
+    groomFather: 'Shri Pradeep Baloji',
+    groomMother: 'Smt. Rajashree Baloji',
+    bride: 'Sahana',
+    daughterOf: 'Daughter of',
+    brideFather: 'Shri Bahubali Kurani',
+    brideMother: 'Smt. Jyoti Kurani',
+    invitation: 'Cordially invite you to shower your blessings as they unite in holy matrimony',
+    auspiciousDay: 'Auspicious Day',
+    saveDate: 'Save the Date',
+    muhoort: 'Shubh Vivah Muhoort',
+    dateLine: 'Sunday, 24 January 2027',
+    timeLine: 'Muhoort at 12:26 PM',
+    venue: 'Nilambika Mangala Karyalaya',
+    venueAddress: 'Mangasuli Road, near Laxmi Gudi Circle, Mangasuli Road',
+    venueAddressShort: 'Mangasuli Road, near Laxmi Gudi Circle',
+    mapAria: 'Open venue on Google Maps',
+    mapCta: 'Tap map to open ↗',
+    weddingVenue: 'Wedding Venue',
+    howToReach: 'How to Reach',
+    directions: 'Get directions',
+    copyAddress: 'Copy address',
+    addressCopied: 'Address copied!',
+    celebrationQuote: 'We can’t wait to celebrate with you',
+    footer: 'With love and God’s blessings — Baloji & Kurani Families',
+    calendarSummary: 'Wedding',
+    calendarDescription: 'Wedding ceremony and grand reception',
+  },
+  kn: {
+    chooseLanguage: 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
+    ganesh: 'ಶ್ರೀ ಗಣೇಶ',
+    coverAria: 'ವಿವಾಹ ಆಮಂತ್ರಣದ ಮುಖಪುಟ',
+    openBookAria: 'ವಿವಾಹ ಆಮಂತ್ರಣವನ್ನು ತೆರೆಯಿರಿ',
+    openBook: 'ಆಮಂತ್ರಣ ತೆರೆಯಲು ಪುಸ್ತಕವನ್ನು ಸ್ಪರ್ಶಿಸಿ',
+    families: 'ಬಾಲೋಜಿ ಮತ್ತು ಕುರಾಣಿ ಕುಟುಂಬಗಳು',
+    coverDate: '24 ಜನವರಿ 2027',
+    playMusic: 'ಹಿನ್ನೆಲೆ ಸಂಗೀತವನ್ನು ಪ್ಲೇ ಮಾಡಿ',
+    pauseMusic: 'ಹಿನ್ನೆಲೆ ಸಂಗೀತವನ್ನು ವಿರಾಮಗೊಳಿಸಿ',
+    together: 'ಕುಟುಂಬದವರೊಂದಿಗೆ',
+    groom: 'ಪ್ರಜ್ವಲ್',
+    sonOf: 'ಸುಪುತ್ರರು',
+    groomFather: 'ಶ್ರೀ ಪ್ರದೀಪ ಬಾಲೋಜಿ',
+    groomMother: 'ಶ್ರೀಮತಿ ರಾಜಶ್ರೀ ಬಾಲೋಜಿ',
+    bride: 'ಸಹನಾ',
+    daughterOf: 'ಸುಪುತ್ರಿ',
+    brideFather: 'ಶ್ರೀ ಬಾಹುಬಲಿ ಕುರಾಣಿ',
+    brideMother: 'ಶ್ರೀಮತಿ ಜ್ಯೋತಿ ಕುರಾಣಿ',
+    invitation: 'ಪವಿತ್ರ ದಾಂಪತ್ಯ ಜೀವನಕ್ಕೆ ಒಂದಾಗುತ್ತಿರುವ ಈ ಶುಭ ಸಂದರ್ಭದಲ್ಲಿ ನಿಮ್ಮ ಆಶೀರ್ವಾದಗಳನ್ನು ನೀಡುವಂತೆ ಆತ್ಮೀಯವಾಗಿ ಆಹ್ವಾನಿಸುತ್ತೇವೆ',
+    auspiciousDay: 'ಶುಭ ದಿನ',
+    saveDate: 'ದಿನಾಂಕವನ್ನು ನೆನಪಿಡಿ',
+    muhoort: 'ಶುಭ ವಿವಾಹ ಮುಹೂರ್ತ',
+    dateLine: 'ಭಾನುವಾರ, 24 ಜನವರಿ 2027',
+    timeLine: 'ಮುಹೂರ್ತ ಮಧ್ಯಾಹ್ನ 12:26ಕ್ಕೆ',
+    venue: 'ನೀಲಾಂಬಿಕಾ ಮಂಗಳ ಕಾರ್ಯಾಲಯ',
+    venueAddress: 'ಮಂಗಸೂಳಿ ರಸ್ತೆ, ಲಕ್ಷ್ಮೀ ಗುಡಿ ವೃತ್ತದ ಹತ್ತಿರ, ಮಂಗಸೂಳಿ ರಸ್ತೆ',
+    venueAddressShort: 'ಮಂಗಸೂಳಿ ರಸ್ತೆ, ಲಕ್ಷ್ಮೀ ಗುಡಿ ವೃತ್ತದ ಹತ್ತಿರ',
+    mapAria: 'ಗೂಗಲ್ ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳವನ್ನು ತೆರೆಯಿರಿ',
+    mapCta: 'ನಕ್ಷೆ ತೆರೆಯಲು ಸ್ಪರ್ಶಿಸಿ ↗',
+    weddingVenue: 'ವಿವಾಹ ಸ್ಥಳ',
+    howToReach: 'ತಲುಪುವ ಮಾರ್ಗ',
+    directions: 'ದಾರಿ ಪಡೆಯಿರಿ',
+    copyAddress: 'ವಿಳಾಸ ನಕಲಿಸಿ',
+    addressCopied: 'ವಿಳಾಸ ನಕಲಿಸಲಾಗಿದೆ!',
+    celebrationQuote: 'ನಿಮ್ಮೊಂದಿಗೆ ಸಂಭ್ರಮಿಸಲು ನಾವು ಕಾತರರಾಗಿದ್ದೇವೆ',
+    footer: 'ಪ್ರೀತಿ ಮತ್ತು ದೇವರ ಆಶೀರ್ವಾದಗಳೊಂದಿಗೆ — ಬಾಲೋಜಿ ಮತ್ತು ಕುರಾಣಿ ಕುಟುಂಬಗಳು',
+    calendarSummary: 'ವಿವಾಹ',
+    calendarDescription: 'ವಿವಾಹ ಸಮಾರಂಭ ಮತ್ತು ಆರತಕ್ಷತೆ',
+  },
+  mr: {
+    chooseLanguage: 'भाषा निवडा',
+    ganesh: 'श्री गणेश',
+    coverAria: 'लग्नाच्या आमंत्रणाचे मुखपृष्ठ',
+    openBookAria: 'लग्नाचे आमंत्रण उघडा',
+    openBook: 'आमंत्रण उघडण्यासाठी पुस्तकाला स्पर्श करा',
+    families: 'बालोजी आणि कुरानी परिवार',
+    coverDate: '२४ जानेवारी २०२७',
+    playMusic: 'पार्श्वसंगीत सुरू करा',
+    pauseMusic: 'पार्श्वसंगीत थांबवा',
+    together: 'दोन्ही परिवारांसह',
+    groom: 'प्रज्वल',
+    sonOf: 'सुपुत्र',
+    groomFather: 'श्री प्रदीप बालोजी',
+    groomMother: 'श्रीमती राजश्री बालोजी',
+    bride: 'सहना',
+    daughterOf: 'सुकन्या',
+    brideFather: 'श्री बाहुबली कुरानी',
+    brideMother: 'श्रीमती ज्योती कुरानी',
+    invitation: 'पवित्र विवाहबंधनात एकरूप होत असताना आपले आशीर्वाद द्यावेत, अशी आम्ही आपुलकीने विनंती करतो',
+    auspiciousDay: 'शुभ दिवस',
+    saveDate: 'तारीख लक्षात ठेवा',
+    muhoort: 'शुभ विवाह मुहूर्त',
+    dateLine: 'रविवार, २४ जानेवारी २०२७',
+    timeLine: 'मुहूर्त दुपारी १२:२६ वाजता',
+    venue: 'नीलांबिका मंगल कार्यालय',
+    venueAddress: 'मंगसुळी रोड, लक्ष्मी गुडी सर्कलजवळ, मंगसुळी रोड',
+    venueAddressShort: 'मंगसुळी रोड, लक्ष्मी गुडी सर्कलजवळ',
+    mapAria: 'गूगल नकाशावर स्थळ उघडा',
+    mapCta: 'नकाशा उघडण्यासाठी स्पर्श करा ↗',
+    weddingVenue: 'विवाहस्थळ',
+    howToReach: 'कसे पोहोचाल',
+    directions: 'मार्ग मिळवा',
+    copyAddress: 'पत्ता कॉपी करा',
+    addressCopied: 'पत्ता कॉपी झाला!',
+    celebrationQuote: 'तुमच्यासोबत आनंद साजरा करण्यासाठी आम्ही उत्सुक आहोत',
+    footer: 'प्रेम आणि देवाच्या आशीर्वादांसह — बालोजी आणि कुरानी परिवार',
+    calendarSummary: 'विवाह',
+    calendarDescription: 'विवाह सोहळा आणि स्वागत समारंभ',
+  },
+}
+
+const languageOptions = [
+  { code: 'en', label: 'English' },
+  { code: 'kn', label: 'ಕನ್ನಡ' },
+  { code: 'mr', label: 'मराठी' },
 ]
 
-function Ganesh() {
+function Ganesh({ label }) {
   return (
-    <div className="ganesh" aria-label="Shri Ganesh">
+    <div className="ganesh" aria-label={label}>
       <span className="ganesh-crown">♥</span>
       <span className="ganesh-face">卐</span>
     </div>
@@ -34,29 +154,15 @@ function FlowerDecor() {
 
 function App() {
   const [opened, setOpened] = useState(false)
-  const [selectedEvent, setSelectedEvent] = useState(1)
+  const [language, setLanguage] = useState('en')
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState('')
   const [musicOn, setMusicOn] = useState(false)
   const musicRef = useRef(null)
+  const t = translations[language]
 
   useEffect(() => {
-    const update = () => {
-      const difference = weddingDate.getTime() - Date.now()
-      if (difference <= 0) {
-        setCountdown('Today')
-        return
-      }
-      const days = Math.floor(difference / 86400000)
-      const hours = Math.floor((difference / 3600000) % 24)
-      const minutes = Math.floor((difference / 60000) % 60)
-      const seconds = Math.floor((difference / 1000) % 60)
-      setCountdown(`${String(days).padStart(2, '0')}d · ${String(hours).padStart(2, '0')}h · ${String(minutes).padStart(2, '0')}m · ${String(seconds).padStart(2, '0')}s`)
-    }
-    update()
-    const timer = window.setInterval(update, 1000)
-    return () => window.clearInterval(timer)
-  }, [])
+    document.documentElement.lang = language
+  }, [language])
 
   const playMusic = async () => {
     if (!musicRef.current) return
@@ -78,7 +184,7 @@ function App() {
   }
 
   const copyAddress = async () => {
-    await navigator.clipboard.writeText(venueAddress)
+    await navigator.clipboard.writeText(t.venueAddress)
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1800)
   }
@@ -89,9 +195,9 @@ VERSION:2.0
 BEGIN:VEVENT
 DTSTART:20270124T065600Z
 DTEND:20270124T100000Z
-SUMMARY:Prajwal & Sahana Wedding
-LOCATION:${venueAddress}
-DESCRIPTION:Wedding ceremony and grand reception
+SUMMARY:${t.groom} & ${t.bride} ${t.calendarSummary}
+LOCATION:${t.venueAddress}
+DESCRIPTION:${t.calendarDescription}
 END:VEVENT
 END:VCALENDAR`
     const url = URL.createObjectURL(new Blob([calendar], { type: 'text/calendar' }))
@@ -102,14 +208,21 @@ END:VCALENDAR`
     URL.revokeObjectURL(url)
   }
 
-  const events = [
-    { title: 'Haldi Ceremony', date: 'Sunday, 24 January 2027', time: '9:00 AM Onwards', place: 'Nilambika Mangala Karyalaya', dress: 'Wear Yellow', icon: '✿' },
-    { title: 'Shubh Vivah & Muhoort', date: 'Sunday, 24 January 2027', time: 'Muhoort at 12:26 PM', place: 'Nilambika Mangala Karyalaya', dress: 'Traditional Festive Attire', icon: '❦' },
-    // { title: 'Grand Reception', date: 'Sunday, 24 January 2027', time: 'Following the Muhoort', place: 'Nilambika Mangala Karyalaya', dress: 'All are warmly welcome', icon: '✧' },
-  ]
-
   return (
-    <main className="invitation">
+    <main className="invitation" lang={language}>
+      <nav className="language-switcher" aria-label={t.chooseLanguage}>
+        {languageOptions.map((option) => (
+          <button
+            key={option.code}
+            type="button"
+            className={language === option.code ? 'active' : ''}
+            onClick={() => setLanguage(option.code)}
+            aria-pressed={language === option.code}
+          >
+            {option.label}
+          </button>
+        ))}
+      </nav>
       <audio
         ref={musicRef}
         src="/dobara_drama_flute_bgm.mp3"
@@ -120,19 +233,19 @@ END:VCALENDAR`
         onPause={() => setMusicOn(false)}
       />
       {!opened && (
-        <section className="cover" aria-label="Wedding invitation cover">
+        <section className="cover" aria-label={t.coverAria}>
           <FlowerDecor />
-          <button className="cover-button" onClick={openInvitation} aria-label="Open wedding invitation book">
+          <button className="cover-button" onClick={openInvitation} aria-label={t.openBookAria}>
             <span className="cover-card">
               <span className="cover-border">
-                <Ganesh />
+                <Ganesh label={t.ganesh} />
                 <span className="cover-monogram">P <b>&amp;</b> S</span>
-                <span className="cover-family">Baloji &amp; Kurani Families</span>
-                <span className="cover-date">24 January 2027</span>
+                <span className="cover-family">{t.families}</span>
+                <span className="cover-date">{t.coverDate}</span>
               </span>
             </span>
           </button>
-          <button className="open-button" onClick={openInvitation}>Tap the book to open</button>
+          <button className="open-button" onClick={openInvitation}>{t.openBook}</button>
         </section>
       )}
       {opened && (
@@ -140,7 +253,7 @@ END:VCALENDAR`
           <button
             className={`music-toggle ${musicOn ? 'is-playing' : ''}`}
             onClick={() => (musicOn ? pauseMusic() : playMusic())}
-            aria-label={musicOn ? 'Pause background music' : 'Play background music'}
+            aria-label={musicOn ? t.pauseMusic : t.playMusic}
             aria-pressed={musicOn}
           >
             <span className="music-note" aria-hidden="true">♫</span>
@@ -151,20 +264,20 @@ END:VCALENDAR`
           <section className="hero-section" id="invitation">
             {/* <div className="hero-photo" role="img" aria-label="Wedding couple" /> */}
             <div className="hero-copy">
-              <Ganesh />
-              <p className="eyebrow">Together with their families</p>
-              <h1>Prajwal</h1>
-              <p className="parents">Son of<br /><strong>Shri Pradeep Baloji</strong><br />&amp;<br /><strong>Smt. Rajashree Baloji</strong></p>
+              <Ganesh label={t.ganesh} />
+              <p className="eyebrow">{t.together}</p>
+              <h1>{t.groom}</h1>
+              <p className="parents">{t.sonOf}<br /><strong>{t.groomFather}</strong><br />&amp;<br /><strong>{t.groomMother}</strong></p>
               <span className="and">&amp;</span>
-              <h1>Sahana</h1>
-              <p className="parents">Daughter of<br /><strong>Shri Bahubali Kurani</strong><br />&amp;<br /><strong>Smt. Jyoti Kurani</strong></p>
-              <p className="invitation-text">Cordially invite you to shower your blessings as they unite in holy matrimony</p>
+              <h1>{t.bride}</h1>
+              <p className="parents">{t.daughterOf}<br /><strong>{t.brideFather}</strong><br />&amp;<br /><strong>{t.brideMother}</strong></p>
+              <p className="invitation-text">{t.invitation}</p>
             </div>
           </section>
 
           <section className="section date-section" id="save-the-date">
-            <p className="section-kicker">Auspicious Day</p>
-            <h2>Save the Date</h2>
+            <p className="section-kicker">{t.auspiciousDay}</p>
+            <h2>{t.saveDate}</h2>
             <div className="date-card">
               <div className="reveal-rod" aria-hidden="true">
                 <span className="rod-main" />
@@ -177,11 +290,11 @@ END:VCALENDAR`
                 <span className="date-flower date-flower-tr" />
                 <span className="date-flower date-flower-bl" />
                 <span className="date-flower date-flower-br" />
-                <Ganesh />
-                <p className="muhort">Shubh Vivah Muhoort</p>
-                <p className="date-line">Sunday, 24 January 2027</p>
-                <p className="time-line">Muhoort at 12:26 PM</p>
-                <p className="venue-line">Nilambika Mangala Karyalaya<br />Mangasuli Road, near Laxmi Gudi Circle</p>
+                <Ganesh label={t.ganesh} />
+                <p className="muhort">{t.muhoort}</p>
+                <p className="date-line">{t.dateLine}</p>
+                <p className="time-line">{t.timeLine}</p>
+                <p className="venue-line">{t.venue}<br />{t.venueAddressShort}</p>
               </div>
               <div className="reveal-rod reveal-rod-bottom" aria-hidden="true">
                 <span className="rod-main" />
@@ -232,10 +345,10 @@ END:VCALENDAR`
           </section> */}
 
           <section className="section venue-section">
-            <p className="section-kicker">Wedding Venue</p>
-            <h2>How to Reach</h2>
+            <p className="section-kicker">{t.weddingVenue}</p>
+            <h2>{t.howToReach}</h2>
             <div className="venue-card">
-              <a className="map" href={venueMapUrl} target="_blank" rel="noreferrer" aria-label="Open venue on Google Maps">
+              <a className="map" href={venueMapUrl} target="_blank" rel="noreferrer" aria-label={t.mapAria}>
                 <svg className="map-art" viewBox="0 0 760 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                   <rect width="760" height="420" fill="#f3e9dc" />
                   <path d="M0 0h250c45 55 35 108 112 137 65 25 94-24 149-56 65-37 124-9 249-48V0z" fill="#e6edd8" />
@@ -248,24 +361,24 @@ END:VCALENDAR`
                   <path d="M526 83c-31 0-56 25-56 56 0 42 56 98 56 98s56-56 56-98c0-31-25-56-56-56z" fill="#792832" stroke="#d5b66e" strokeWidth="7" />
                   <circle cx="526" cy="139" r="17" fill="#f3d996" />
                 </svg>
-                <strong className="map-label">Nilambika Mangala Karyalaya</strong>
-                <span className="map-cta">Tap map to open ↗</span>
+                <strong className="map-label">{t.venue}</strong>
+                <span className="map-cta">{t.mapCta}</span>
               </a>
               <div className="venue-details">
-                <h3>Nilambika Mangala Karyalaya</h3>
-                <p>Mangasuli Road, near Laxmi Gudi Circle, Mangasuli Road</p>
+                <h3>{t.venue}</h3>
+                <p>{t.venueAddress}</p>
                 <div className="venue-actions">
-                  <a className="direction-button" href={venueMapUrl} target="_blank" rel="noreferrer">Get directions</a>
-                  <button className="copy-button" onClick={copyAddress}>{copied ? 'Address copied!' : 'Copy address'}</button>
+                  <a className="direction-button" href={venueMapUrl} target="_blank" rel="noreferrer">{t.directions}</a>
+                  <button className="copy-button" onClick={copyAddress}>{copied ? t.addressCopied : t.copyAddress}</button>
                 </div>
               </div>
             </div>
           </section>
 
           <footer>
-            <Ganesh />
-            <p className="footer-quote">“We can’t wait to celebrate with you”</p>
-            <p>With love and God’s blessings — Baloji &amp; Kurani Families</p>
+            <Ganesh label={t.ganesh} />
+            <p className="footer-quote">“{t.celebrationQuote}”</p>
+            <p>{t.footer}</p>
           </footer>
           </div>
         </>
