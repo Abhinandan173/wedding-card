@@ -34,13 +34,10 @@ function FlowerDecor() {
 
 function App() {
   const [opened, setOpened] = useState(false)
-  const [revealed, setRevealed] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(1)
   const [copied, setCopied] = useState(false)
   const [countdown, setCountdown] = useState('')
   const [musicOn, setMusicOn] = useState(false)
-  const [pullDistance, setPullDistance] = useState(0)
-  const pullStart = useRef(null)
   const musicRef = useRef(null)
 
   useEffect(() => {
@@ -112,7 +109,7 @@ END:VCALENDAR`
   ]
 
   return (
-    <main className={`invitation ${opened ? 'is-open' : ''}`}>
+    <main className="invitation">
       <audio
         ref={musicRef}
         src="/dobara_drama_flute_bgm.mp3"
@@ -122,17 +119,6 @@ END:VCALENDAR`
         onPlay={() => setMusicOn(true)}
         onPause={() => setMusicOn(false)}
       />
-      {opened && (
-        <button
-          className={`music-toggle ${musicOn ? 'is-playing' : ''}`}
-          onClick={() => (musicOn ? pauseMusic() : playMusic())}
-          aria-label={musicOn ? 'Pause background music' : 'Play background music'}
-          aria-pressed={musicOn}
-        >
-          <span className="music-note" aria-hidden="true">♫</span>
-          <span className="music-state" aria-hidden="true">{musicOn ? 'Ⅱ' : '▶'}</span>
-        </button>
-      )}
       {!opened && (
         <section className="cover" aria-label="Wedding invitation cover">
           <FlowerDecor />
@@ -140,7 +126,7 @@ END:VCALENDAR`
             <span className="cover-card">
               <span className="cover-border">
                 <Ganesh />
-                <span className="cover-monogram">P <b>&</b> S</span>
+                <span className="cover-monogram">P <b>&amp;</b> S</span>
                 <span className="cover-family">Baloji &amp; Kurani Families</span>
                 <span className="cover-date">24 January 2027</span>
               </span>
@@ -149,35 +135,44 @@ END:VCALENDAR`
           <button className="open-button" onClick={openInvitation}>Tap the book to open</button>
         </section>
       )}
-
       {opened && (
-        <div className="pages">
+        <>
+          <button
+            className={`music-toggle ${musicOn ? 'is-playing' : ''}`}
+            onClick={() => (musicOn ? pauseMusic() : playMusic())}
+            aria-label={musicOn ? 'Pause background music' : 'Play background music'}
+            aria-pressed={musicOn}
+          >
+            <span className="music-note" aria-hidden="true">♫</span>
+            <span className="music-state" aria-hidden="true">{musicOn ? 'Ⅱ' : '▶'}</span>
+          </button>
+          <div className="pages">
+            <div style={{height: '4px',width: '100%', backgroundColor:'#732128'}}></div>
           <section className="hero-section" id="invitation">
             {/* <div className="hero-photo" role="img" aria-label="Wedding couple" /> */}
             <div className="hero-copy">
               <Ganesh />
               <p className="eyebrow">Together with their families</p>
-              <h1>Prajwal Baloji</h1>
-              <p className="parents">Son of <strong>Shri Pradeep Baloji</strong> &amp; <strong>Smt. Rajashree Baloji</strong></p>
+              <h1>Prajwal</h1>
+              <p className="parents">Son of<br /><strong>Shri Pradeep Baloji</strong><br />&amp;<br /><strong>Smt. Rajashree Baloji</strong></p>
               <span className="and">&amp;</span>
-              <h1>Sahana Kurani</h1>
-              <p className="parents">Daughter of <strong>Shri Bahubali Kurani</strong> &amp; <strong>Smt. Jyoti Kurani</strong></p>
+              <h1>Sahana</h1>
+              <p className="parents">Daughter of<br /><strong>Shri Bahubali Kurani</strong><br />&amp;<br /><strong>Smt. Jyoti Kurani</strong></p>
               <p className="invitation-text">Cordially invite you to shower your blessings as they unite in holy matrimony</p>
-              <a className="scroll-link" href="#save-the-date">Scroll down <span>⌄</span></a>
             </div>
           </section>
 
           <section className="section date-section" id="save-the-date">
             <p className="section-kicker">Auspicious Day</p>
             <h2>Save the Date</h2>
-            <div className={`date-card ${revealed ? 'date-revealed' : ''}`}>
+            <div className="date-card">
               <div className="reveal-rod" aria-hidden="true">
                 <span className="rod-main" />
                 <span className="rod-lower" />
                 <span className="rod-cap rod-cap-left" />
                 <span className="rod-cap rod-cap-right" />
               </div>
-              <div className="date-details" aria-hidden={!revealed}>
+              <div className="date-details">
                 <span className="date-flower date-flower-tl" />
                 <span className="date-flower date-flower-tr" />
                 <span className="date-flower date-flower-bl" />
@@ -194,38 +189,12 @@ END:VCALENDAR`
                 <span className="rod-cap rod-cap-left" />
                 <span className="rod-cap rod-cap-right" />
               </div>
-              <button
-                className={`tassel ${revealed ? 'revealed' : ''}`}
-                style={{ '--pull-distance': `${pullDistance}px` }}
-                onPointerDown={(event) => {
-                  pullStart.current = event.clientY
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                }}
-                onPointerMove={(event) => {
-                  if (pullStart.current === null) return
-                  setPullDistance(Math.max(0, Math.min(90, event.clientY - pullStart.current)))
-                }}
-                onPointerUp={() => {
-                  if (pullStart.current !== null && pullDistance > 45) setRevealed(true)
-                  pullStart.current = null
-                  setPullDistance(0)
-                }}
-                onPointerCancel={() => {
-                  pullStart.current = null
-                  setPullDistance(0)
-                }}
-                onClick={() => setRevealed(true)}
-                aria-label={revealed ? 'Wedding date revealed' : 'Pull tassel down or tap to reveal wedding details'}
-              >
-                <span className="tassel-knob" />
-                <span>{revealed ? '24 • 01 • 2027' : '👇 Pull or tap tassel to reveal'}</span>
-              </button>
             </div>
-            <div className="countdown">{countdown}</div>
-            <button className="gold-button" onClick={addToCalendar}><span>▣</span> Add to calendar</button>
+            {/* <div className="countdown">{countdown}</div>
+            <button className="gold-button" onClick={addToCalendar}><span>▣</span> Add to calendar</button> */}
           </section>
 
-          <section className="section">
+          {/* <section className="section">
             <p className="section-kicker">Celebrations</p>
             <h2>Wedding Festivities</h2>
             <div className="events">
@@ -240,7 +209,7 @@ END:VCALENDAR`
                 </article>
               ))}
             </div>
-          </section>
+          </section> */}
 
           {/* <section className="section story-section">
             <p className="section-kicker">Captured Moments</p>
@@ -298,7 +267,8 @@ END:VCALENDAR`
             <p className="footer-quote">“We can’t wait to celebrate with you”</p>
             <p>With love and God’s blessings — Baloji &amp; Kurani Families</p>
           </footer>
-        </div>
+          </div>
+        </>
       )}
     </main>
   )
