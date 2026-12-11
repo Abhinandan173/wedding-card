@@ -644,6 +644,14 @@ footer .ganesh {
   height: 100%;
 }
 
+.snake-route {
+  animation: snakeRoute 2.8s linear infinite;
+}
+
+@keyframes snakeRoute {
+  to { stroke-dashoffset: -54; }
+}
+
 .map-label {
   position: absolute;
   left: 50%;
